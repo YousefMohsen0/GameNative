@@ -1,5 +1,6 @@
 package app.gamenative.ui.model
 
+import app.gamenative.R
 import app.gamenative.service.store.StoreGames
 import android.content.Context
 import android.os.Process
