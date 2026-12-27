@@ -94,6 +94,8 @@ import app.gamenative.service.amazon.AmazonService
 import app.gamenative.theme.ThemeManager
 import app.gamenative.utils.ConversionTracker
 import com.posthog.PostHog
+import app.gamenative.sync.pc.PcSaveSync
+import app.gamenative.sync.pc.PcSaveSyncSession
 import app.gamenative.ui.component.AchievementOverlay
 import app.gamenative.ui.component.ConnectionStatusBanner
 import app.gamenative.ui.component.GameInviteOverlay
@@ -3251,6 +3253,37 @@ fun preLaunchApp(
         // For Custom Games, bypass Steam Cloud operations entirely and proceed to launch
         if (isCustomGame) {
             Timber.tag("preLaunchApp").i("Custom Game detected for $appId — skipping Steam Cloud sync and launching container")
+            val pcChoice = when (preferredSave) {
+                SaveLocation.Local -> PcSaveSync.Choice.PHONE
+                SaveLocation.Remote -> PcSaveSync.Choice.PC
+                SaveLocation.None -> null
+            }
+            val pcSync = if (bootToContainer) {
+                null
+            } else {
+                withContext(Dispatchers.IO) { PcSaveSyncSession.sync(context, appId, pcChoice) }
+            }
+            if (pcSync is PcSaveSync.Result.Conflict) {
+                setLoadingDialogVisible(false)
+                setMessageDialogState(
+                    MessageDialogState(
+                        visible = true,
+                        type = DialogType.SYNC_CONFLICT,
+                        title = context.getString(R.string.main_save_conflict_title),
+                        message = context.getString(
+                            R.string.pc_sync_conflict_message,
+                            Date(pcSync.phoneModified).toString(),
+                            pcSync.files.take(5).joinToString("\n"),
+                        ),
+                        dismissBtnText = context.getString(R.string.main_keep_local),
+                        confirmBtnText = context.getString(R.string.main_keep_remote),
+                    ),
+                )
+                return@launch
+            }
+            if (pcSync is PcSaveSync.Result.Failed) {
+                SnackbarManager.show(context.getString(R.string.pc_sync_failed, pcSync.reason))
+            }
             setLoadingDialogVisible(false)
             onSuccess(context, appId)
             return@launch

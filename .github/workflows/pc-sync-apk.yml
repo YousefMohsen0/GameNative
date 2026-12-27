@@ -1,0 +1,47 @@
+name: PC sync APK
+
+on:
+  push:
+    branches: [ "pc-save-sync" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift
+      - name: Add swap
+        run: |
+          sudo fallocate -l 8G /mnt/swapfile.ci
+          sudo chmod 600 /mnt/swapfile.ci
+          sudo mkswap /mnt/swapfile.ci
+          sudo swapon /mnt/swapfile.ci
+      - uses: actions/checkout@v4
+      - name: Check out leveldb + snappy submodules
+        run: git submodule update --init --recursive iq80-leveldb/upstream snappy-java/upstream
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      # The same signing key every run, so a new APK installs over the old one and keeps your games.
+      - name: Keep the signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: pc-sync-signing-key
+      - name: Create the signing key if missing
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Build
+        run: |
+          printf 'POSTHOG_API_KEY=dummy\nPOSTHOG_HOST=https://us.i.posthog.com\n' > local.properties
+          ./gradlew -Pkotlin.daemon.jvmargs=-Xmx4g :app:assembleLegacyRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gamenative-pc-sync
+          path: app/build/outputs/apk/legacy/release/*.apk

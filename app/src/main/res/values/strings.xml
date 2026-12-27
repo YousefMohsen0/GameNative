@@ -3791,4 +3791,7 @@
     <string name="first_game_more_body">Other games in your library that also run well on this device: %1$d</string>
     <string name="first_game_more_show">Show them</string>
     <string name="first_game_more_dismiss">Not now</string>
+    <string name="pc_sync_conflict_message">These saves changed on both the phone and the PC (phone copy from %1$s):\n%2$s\nLocal keeps the phone\'s, remote keeps the PC\'s. The other copy is backed up.</string>
+    <string name="pc_sync_failed">PC save sync failed: %1$s</string>
+    <string name="pc_sync_conflict_later">Saves changed on both sides. You can choose at the next launch.</string>
 </resources>

@@ -21,6 +21,9 @@ import app.gamenative.enums.LoginResult
 import app.gamenative.display.GameNativeDrm
 import app.gamenative.events.AndroidEvent
 import app.gamenative.events.SteamEvent
+import app.gamenative.sync.pc.PcSaveSync
+import app.gamenative.ui.util.SnackbarManager
+import app.gamenative.sync.pc.PcSaveSyncSession
 import app.gamenative.ui.enums.Orientation
 import java.util.EnumSet
 import app.gamenative.service.ActiveGameRegistry
@@ -951,6 +954,18 @@ class MainViewModel @Inject constructor(
     }
 
     private suspend fun handleExitCloudSync(context: Context, appId: String) {
+        // Saves to the PC for custom games with a pcsync.json. If this fails or conflicts, nothing is lost:
+        // the next launch compares again.
+        val pcSync = withContext(Dispatchers.IO) { PcSaveSyncSession.sync(context, appId) }
+        if (pcSync != null) {
+            val problem = when (pcSync) {
+                is PcSaveSync.Result.Failed -> context.getString(R.string.pc_sync_failed, pcSync.reason)
+                is PcSaveSync.Result.Conflict -> context.getString(R.string.pc_sync_conflict_later)
+                is PcSaveSync.Result.Synced -> null
+            }
+            problem?.let { SnackbarManager.show(it) }
+            return
+        }
         if (ContainerUtils.isLocalSavesOnly(context, appId)) {
             Timber.tag("Exit").i("Local saves only for $appId — skipping cloud sync on exit")
             return
