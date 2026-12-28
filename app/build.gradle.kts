@@ -136,12 +136,16 @@ android {
         create("legacy") {
             dimension = "androidApi"
             targetSdk = 28
+            // Slim builds delete this folder first; the app then downloads components when needed.
+            buildConfigField("boolean", "BUNDLED_ASSETS", "${file("src/legacy/assets").exists()}")
             ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
             buildConfigField("boolean", "MODERN_ANDROID", "false")
         }
         create("legacyXr") {
             dimension = "androidApi"
             targetSdk = 28
+            // Slim builds delete this folder first; the app then downloads components when needed.
+            buildConfigField("boolean", "BUNDLED_ASSETS", "${file("src/legacy/assets").exists()}")
             ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
             buildConfigField("boolean", "MODERN_ANDROID", "false")
             buildConfigField("boolean", "XR_BUILD", "true")
@@ -149,6 +153,7 @@ android {
         }
         create("modern") {
             dimension = "androidApi"
+            buildConfigField("boolean", "BUNDLED_ASSETS", "false")
             minSdk = 29
             targetSdk = 36
             ndk.abiFilters += listOf("arm64-v8a")
@@ -156,6 +161,7 @@ android {
         }
         create("modernXr") {
             dimension = "androidApi"
+            buildConfigField("boolean", "BUNDLED_ASSETS", "false")
             minSdk = 29
             targetSdk = 36
             ndk.abiFilters += listOf("arm64-v8a")

@@ -221,7 +221,7 @@ public abstract class ImageFsInstaller {
         if (!installRedirectLibs(ctx, imagefs)) return;
 
         // Extract extras.tzst - download from server for modern variant, use bundled assets for legacy
-        if (app.gamenative.BuildConfig.MODERN_ANDROID) {
+        if (!app.gamenative.BuildConfig.BUNDLED_ASSETS) {
             try {
                 // Modern variant: download and extract
                 java.io.File extrasFile = ContainerFilesDownloaderKt.ensureContainerFileAvailableBlocking(

@@ -55,7 +55,7 @@ object WinComponentDownloader {
 
         // Legacy variant: the components it ships are extracted from bundled
         // assets, and only the ones it does not ship (physx) are downloaded.
-        if (!BuildConfig.MODERN_ANDROID && hasBundledAsset(context, componentId)) {
+        if (BuildConfig.BUNDLED_ASSETS && hasBundledAsset(context, componentId)) {
             Timber.d("Legacy variant: WinComponent $componentId will be extracted from bundled assets")
             // Return null to indicate using bundled assets
             return@withContext null

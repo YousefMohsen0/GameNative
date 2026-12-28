@@ -37,6 +37,9 @@ jobs:
           [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
             -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
             -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      # Leaves the drivers and Windows components out of the APK (about 400 MB).
+      - name: Slim the app
+        run: rm -rf app/src/legacy/assets
       - name: Build
         run: |
           printf 'POSTHOG_API_KEY=dummy\nPOSTHOG_HOST=https://us.i.posthog.com\n' > local.properties
